@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LAST_WORDS_CAP = 120;
@@ -21,12 +21,13 @@ function checkLastWords(line: string): void {
 
 function saveLastWords(): void {
   checkLastWords(LAPTOP_LINE);
-  const outFolder = process.env.OUTPUT_DIR ?? "/output";
-  mkdirSync(outFolder, { recursive: true, mode: 0o755 });
+  const outFolder = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  if (!existsSync(outFolder)) {
+    mkdirSync(outFolder, { recursive: true, mode: 0o755 });
+  }
   const filePath = join(outFolder, "entry.txt");
   writeFileSync(filePath, LAPTOP_LINE, { encoding: "utf8", mode: 0o644 });
   if (process.platform !== "win32") {
-    chmodSync(outFolder, 0o755);
     chmodSync(filePath, 0o644);
   }
 }
